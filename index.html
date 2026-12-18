@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Doctor de la Plaga · xat space</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&amp;family=Lora:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --ink: #0d0c14;
+    --panel: rgba(14, 13, 22, 0.84);
+    --line: #3a3550;
+    --bone: #ece6d8;
+    --muted: #a59fb5;
+    --lantern: #f2b35c;
+    --accent: #8f7cc4;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Lora", Georgia, serif;
+    color: var(--bone);
+    background: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* The scene: slow zoom and drift, so the whole picture breathes */
+  .scene {
+    position: fixed; inset: 0; z-index: 0; overflow: hidden;
+    background: var(--ink);
+  }
+  .scene .img {
+    position: absolute; inset: -4%;
+    background: url("assets/imagen-01.jpg") 20% 50% / cover no-repeat;
+    transform-origin: 30% 55%;
+    filter: contrast(1.08) saturate(1.12);
+    animation: drift 36s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    from { transform: scale(1) translate3d(0, 0, 0); }
+    to   { transform: scale(1.03) translate3d(-0.8%, -0.5%, 0); }
+  }
+  /* Lantern glow that flickers like a candle */
+  .scene .lantern {
+    position: absolute; left: 34%; top: 50%; width: 36vmax; height: 36vmax;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(242,179,92,.14) 0%, rgba(242,179,92,.04) 35%, transparent 60%);
+    animation: flicker 3.2s ease-in-out infinite;
+  }
+  @keyframes flicker {
+    0%, 100% { opacity: .85; }
+    18% { opacity: .6; }
+    34% { opacity: 1; }
+    52% { opacity: .7; }
+    70% { opacity: .95; }
+  }
+  /* Fog drifting across the lower half */
+  .scene .fog {
+    position: absolute; left: -30%; right: -30%; bottom: -10%; height: 30%;
+    background:
+      radial-gradient(ellipse 40% 50% at 25% 60%, rgba(200,200,220,.07), transparent 70%),
+      radial-gradient(ellipse 35% 45% at 70% 70%, rgba(200,200,220,.05), transparent 70%);
+    animation: fogMove 24s ease-in-out infinite alternate;
+  }
+  @keyframes fogMove {
+    from { transform: translate3d(-4%, 0, 0); }
+    to   { transform: translate3d(5%, -3%, 0); }
+  }
+  /* Embers rising from the street */
+  .ember {
+    position: absolute; bottom: -10px; border-radius: 50%;
+    background: var(--lantern);
+    box-shadow: 0 0 8px rgba(242,179,92,.8);
+    opacity: 0;
+    animation: rise-ember linear infinite;
+  }
+  @keyframes rise-ember {
+    0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+    15%  { opacity: .9; }
+    100% { transform: translate3d(var(--dx), -105vh, 0); opacity: 0; }
+  }
+
+  .page {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: flex-end;
+    padding: 48px 6vw;
+  }
+  .card {
+    width: min(560px, 100%);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.55);
+    padding: 36px 36px 28px;
+    animation: rise .9s cubic-bezier(.2,.7,.2,1) both;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+  /* Header */
+  .head { display: flex; gap: 22px; align-items: center; }
+  .avatar {
+    flex: 0 0 96px; height: 96px;
+    border-radius: 8px;
+    border: 1px solid var(--lantern);
+    background: url("https://xatimg.com/image/kfCztZCegfUo.gif") center / cover no-repeat;
+    box-shadow: 0 0 0 4px rgba(242,179,92,.12), 0 0 28px rgba(242,179,92,.25);
+    animation: glow 4s ease-in-out infinite;
+  }
+  @keyframes glow { 50% { box-shadow: 0 0 0 4px rgba(242,179,92,.18), 0 0 40px rgba(242,179,92,.38); } }
+  h1 {
+    font-family: "Cinzel", serif; font-weight: 700;
+    font-size: 26px; letter-spacing: .04em; margin: 0 0 4px;
+  }
+  .handle { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
+  .status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--bone); }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #7bd389;
+    box-shadow: 0 0 0 0 rgba(123,211,137,.6); animation: ping 2s infinite;
+  }
+  @keyframes ping { 70% { box-shadow: 0 0 0 8px rgba(123,211,137,0); } 100% { box-shadow: 0 0 0 0 rgba(123,211,137,0); } }
+
+  /* Music */
+  .music {
+    margin-top: 22px; padding: 14px 16px;
+    border: 1px solid var(--line); border-radius: 4px;
+    display: grid; grid-template-columns: auto 1fr; gap: 12px 14px; align-items: center;
+  }
+  .play {
+    width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+    border: 1px solid var(--lantern); background: transparent; color: var(--lantern);
+    display: grid; place-items: center; transition: background .3s ease, color .3s ease;
+  }
+  .play:hover { background: var(--lantern); color: var(--ink); }
+  .play:focus-visible, .tab:focus-visible, .modes button:focus-visible, .load button:focus-visible, input:focus-visible {
+    outline: 1px solid var(--lantern); outline-offset: 2px;
+  }
+  .play svg { width: 16px; height: 16px; fill: currentColor; }
+  .music .title { font-family: "Cinzel", serif; font-size: 13px; letter-spacing: .08em; }
+  .music .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .vol { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+  .vol input { flex: 1; accent-color: var(--lantern); }
+  .modes { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
+  .modes button, .load button {
+    background: none; border: 1px solid var(--line); color: var(--muted); cursor: pointer;
+    font: 600 11px "Cinzel", serif; letter-spacing: .1em; text-transform: uppercase;
+    padding: 7px 10px; border-radius: 3px; transition: color .3s ease, border-color .3s ease;
+  }
+  .modes button:hover, .load button:hover { color: var(--bone); border-color: var(--accent); }
+  .modes button[aria-pressed="true"] { color: var(--lantern); border-color: var(--lantern); }
+  .load { grid-column: 1 / -1; display: none; gap: 6px; }
+  .load.show { display: flex; }
+  .load input {
+    flex: 1; min-width: 0; background: rgba(0,0,0,.3); border: 1px solid var(--line);
+    color: var(--bone); padding: 8px 10px; border-radius: 3px; font: 14px "Lora", serif;
+  }
+  .load .hint { grid-column: 1 / -1; font-size: 12px; color: var(--muted); margin: 0; }
+
+  /* Tabs */
+  .tabs {
+    display: flex; gap: 6px; margin: 26px 0 22px;
+    border-bottom: 1px solid var(--line);
+  }
+  .tab {
+    position: relative;
+    background: none; border: 0; cursor: pointer;
+    color: var(--muted);
+    font: 600 13px "Cinzel", serif; letter-spacing: .12em; text-transform: uppercase;
+    padding: 12px 14px 14px;
+    transition: color .3s ease;
+  }
+  .tab:hover { color: var(--bone); }
+  .tab::after {
+    content: ""; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 2px;
+    background: var(--lantern);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform .45s cubic-bezier(.2,.7,.2,1);
+  }
+  .tab[aria-selected="true"] { color: var(--lantern); }
+  .tab[aria-selected="true"]::after { transform: scaleX(1); }
+
+  /* Panels */
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeUp .55s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .about p { margin: 0 0 14px; line-height: 1.65; font-size: 16px; color: #d9d3e4; }
+  .about .quote {
+    margin: 18px 0 0; padding: 14px 18px;
+    border-left: 2px solid var(--lantern);
+    font-style: italic; color: var(--bone);
+    background: rgba(242,179,92,.06);
+  }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+  .fact { border: 1px solid var(--line); padding: 10px 12px; border-radius: 4px; }
+  .fact span { display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-family: "Cinzel", serif; }
+  .fact b { font-weight: 600; font-size: 15px; }
+
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .tile {
+    aspect-ratio: 1 / 1;
+    border-radius: 4px; border: 1px solid var(--line);
+    background: var(--panel) center / cover no-repeat;
+    transition: transform .4s ease, border-color .3s ease;
+    animation: fadeUp .6s both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+  .tile:hover { transform: scale(1.03); border-color: var(--lantern); }
+  .gallery-note { margin: 14px 0 0; font-size: 13px; color: var(--muted); font-style: italic; }
+
+  .friends { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .friend {
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px;
+    transition: border-color .3s ease, background .3s ease;
+  }
+  .friend:hover { border-color: var(--accent); background: rgba(143,124,196,.08); }
+  .init {
+    width: 48px; height: 48px; border-radius: 50%; flex: 0 0 48px;
+    background: var(--panel) center / cover no-repeat;
+    border: 1px solid var(--lantern);
+  }
+  .friend .name { font-weight: 600; font-size: 15px; }
+  .friend .meta { font-size: 13px; color: var(--muted); }
+  .friend .last { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 2px; opacity: .85; }
+  .friend .live { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: #7bd389; flex: 0 0 8px; }
+  .friend .off { background: #5a5470; }
+
+  @media (max-width: 760px) {
+    .page { justify-content: center; align-items: flex-end; padding: 16px; }
+    .card { padding: 24px 20px 20px; }
+    .avatar { flex-basis: 76px; height: 76px; }
+    h1 { font-size: 21px; }
+    .tab { padding: 12px 8px 14px; font-size: 12px; letter-spacing: .08em; }
+    .tab::after { left: 8px; right: 8px; }
+    .gallery { grid-template-columns: repeat(2, 1fr); }
+    .facts { grid-template-columns: 1fr; }
+  }
+  /* Rain falling over the scene */
+  .rain { position: absolute; top: -10%; bottom: -10%; width: 1px; height: 18px; pointer-events: none;
+    background: linear-gradient(to bottom, transparent, rgba(200,215,235,.45));
+    opacity: 0; animation: fall linear infinite; }
+  @keyframes fall {
+    0%   { transform: translate3d(0, -10vh, 0); opacity: 0; }
+    10%  { opacity: .7; }
+    100% { transform: translate3d(-6vh, 110vh, 0); opacity: 0; }
+  }
+  /* Storm: darker sky and a soft lightning flash now and then */
+  .storm { position: absolute; inset: 0; pointer-events: none; background: rgba(8,10,25,.22); }
+  .flash { position: absolute; inset: 0; pointer-events: none; background: rgba(190,205,255,.55); opacity: 0; animation: lightning 11s infinite; }
+  @keyframes lightning {
+    0%, 86%, 100% { opacity: 0; }
+    87% { opacity: .55; }
+    88% { opacity: .05; }
+    89.5% { opacity: .4; }
+    92% { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+.scene .img { background-color: #171522; }
+.tile { background-color: #252131; }
+</style>
+
+
+
+</head>
+<body>
+<div aria-hidden="true" class="scene">
+<div class="img"></div>
+<div class="lantern"></div>
+<div class="fog"></div>
+</div>
+<main class="page">
+<section aria-label="Perfil de Doctor de la Plaga" class="card">
+<header class="head">
+<div aria-label="Avatar del doctor de la plaga" class="avatar" role="img"></div>
+<div>
+<h1>Doctor de la Plaga</h1>
+<p class="handle">@Noxia</p>
+<div class="status">
+<span class="dot"></span> En línea en la calle de la niebla
+      </div>
+</div>
+</header>
+<div aria-label="Música de fondo" class="music">
+<button aria-label="Reproducir música" aria-pressed="false" class="play" id="playBtn">
+<svg id="iconPlay" viewbox="0 0 16 16">
+<path d="M4 2.5v11l9-5.5z"></path>
+</svg>
+<svg id="iconPause" style="display:none" viewbox="0 0 16 16">
+<path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"></path>
+</svg>
+</button>
+<div>
+<div class="title" id="trackTitle">Ambiente de la plaga</div>
+<div class="sub" id="trackSub">Viento, campanas lejanas y un bajo grave</div>
+</div>
+<div aria-label="Elegir música" class="modes" role="group">
+<button aria-pressed="true" id="modeAmb">Ambiente</button> <button aria-pressed="false" id="modeCustom">Mi canción</button>
+</div>
+<div class="load" id="loadBox">
+<input aria-label="Enlace de tu canción" id="trackUrl" placeholder="Pega el enlace directo de tu MP3" type="url"/> <button id="loadBtn">Cargar</button>
+<p class="hint">Usa un enlace que termine en .mp3 o .ogg y que sea público.</p>
+</div>
+<label class="vol"><span>Volumen</span><input aria-label="Volumen" id="vol" max="100" min="0" type="range" value="60"/></label> <audio id="audio" loop="" preload="none"></audio>
+</div>
+<nav aria-label="Secciones del perfil" class="tabs" role="tablist">
+<button aria-controls="p-sobre" aria-selected="true" class="tab" data-tab="sobre" id="t-sobre" role="tab">Sobre mí</button> <button aria-controls="p-galeria" aria-selected="false" class="tab" data-tab="galeria" id="t-galeria" role="tab" tabindex="-1">Galería</button> <button aria-controls="p-amigos" aria-selected="false" class="tab" data-tab="amigos" id="t-amigos" role="tab" tabindex="-1">Amigos</button>
+</nav>
+<div aria-labelledby="t-sobre" class="panel about active" id="p-sobre" role="tabpanel">
+<p>Tengo treinta y tantos años. A lo largo del tiempo he adquirido experiencia en distintas áreas. Disfruto de la herbología, la crianza de animales, el contacto con los animales, la cacería, la pesca y la cocina.</p>
+<p>Soy una persona amable, aunque a veces me gana un poco la malicia o la picardía. Me da curiosidad escuchar las historias que cada individuo tiene y me gusta ayudar, pero con la condición de que no se aprovechen ni me lleven hasta el codo. Cuando alguien me falla una vez, prefiero no dar más oportunidades.</p>
+<p class="quote">“La luz no borra la oscuridad: la atraviesa; y la oscuridad no apaga la luz: solo enseña dónde hace falta.”</p>
+<div class="facts">
+<div class="fact">
+<span>Oficio</span><b>Herborista y criador de animales</b>
+</div>
+<div class="fact">
+<span>Ubicación</span><b>En la penumbra</b>
+</div>
+<div class="fact">
+<span>Intereses</span><b>Herbología, cocina, cacería, crianza de animales</b>
+</div>
+<div class="fact">
+<span>Idioma</span><b>Español</b>
+</div>
+</div>
+</div>
+<div aria-labelledby="t-galeria" class="panel" id="p-galeria" role="tabpanel">
+<div class="gallery">
+<div aria-label="Gallo negro con reflejos verdes en el campo" class="tile" role="img" style="background-image:url('assets/imagen-02.jpg')"></div>
+<div aria-label="Gallinas de plumaje blanco esponjoso en el patio" class="tile" role="img" style="background-image:url('assets/imagen-03.jpg')"></div>
+<div aria-label="Gallina blanca con sus pollitos" class="tile" role="img" style="background-image:url('assets/imagen-04.jpg')"></div>
+<div aria-label="Gallo blanco con plumas grises en la hierba" class="tile" role="img" style="background-image:url('assets/imagen-05.jpg')"></div>
+<div aria-label="Patos blancos y gansos en un patio de tierra junto a una manguera" class="tile" role="img" style="background-image:url('assets/imagen-06.jpg')"></div>
+<div aria-label="Gansos blancos en el césped frente a una puerta metálica" class="tile" role="img" style="background-image:url('assets/imagen-07.jpg')"></div>
+<div aria-label="Cuatro gansos blancos caminando junto a una cerca verde" class="tile" role="img" style="background-image:url('assets/imagen-08.jpg')"></div>
+<div aria-label="Gansos blancos y un gallo en el césped junto al muro" class="tile" role="img" style="background-image:url('assets/imagen-09.jpg')"></div>
+<div aria-label="Gansos blancos y grises en el suelo junto a flores amarillas" class="tile" role="img" style="background-image:url('assets/imagen-10.jpg')"></div>
+<div aria-label="Campo de lechugas verdes con montañas al fondo" class="tile" role="img" style="background-image:url('assets/imagen-11.jpg')"></div>
+<div aria-label="Cielo con nubes sobre un valle y un poste de luz" class="tile" role="img" style="background-image:url('assets/imagen-12.jpg')"></div>
+<div aria-label="Vista de un valle desde la carretera, con el retrovisor del auto" class="tile" role="img" style="background-image:url('assets/imagen-13.jpg')"></div>
+<div aria-label="Campos verdes y montañas vistos desde la ventana de un auto" class="tile" role="img" style="background-image:url('assets/imagen-14.jpg')"></div>
+<div aria-label="Montañas verdes bajo un cielo con nubes" class="tile" role="img" style="background-image:url('assets/imagen-15.jpg')"></div>
+<div aria-label="Plaza con fuente, árboles y un arcoíris tras la tormenta" class="tile" role="img" style="background-image:url('assets/imagen-16.jpg')"></div>
+<div aria-label="Iglesia de piedra iluminada de noche" class="tile" role="img" style="background-image:url('assets/imagen-17.jpg')"></div>
+<div aria-label="Campo de arroz verde bajo un cielo azul" class="tile" role="img" style="background-image:url('assets/imagen-18.jpg')"></div>
+<div aria-label="Sembríos verdes junto a un camino de tierra y cerros" class="tile" role="img" style="background-image:url('assets/imagen-19.jpg')"></div>
+<div aria-label="Campo verde de cultivos con cerros al fondo" class="tile" role="img" style="background-image:url('assets/imagen-20.jpg')"></div>
+<div aria-label="Perrito color canela echado en el césped" class="tile" role="img" style="background-image:url('assets/imagen-21.jpg')"></div>
+<div aria-label="Gatito atigrado jugando con una ramita en el pasto" class="tile" role="img" style="background-image:url('assets/imagen-22.jpg')"></div>
+<div aria-label="Gata calicó mirando hacia un lado" class="tile" role="img" style="background-image:url('assets/imagen-23.jpg')"></div>
+<div aria-label="Laguna con palmeras y su reflejo en el agua" class="tile" role="img" style="background-image:url('assets/imagen-24.jpg')"></div>
+<div aria-label="Gallina con sus pollitos en el pasto" class="tile" role="img" style="background-image:url('assets/imagen-25.jpg')"></div>
+<div aria-label="Pollitos recién nacidos en el patio" class="tile" role="img" style="background-image:url('assets/imagen-26.jpg')"></div>
+<div aria-label="Cultivos verdes en hileras con un canal de agua" class="tile" role="img" style="background-image:url('assets/imagen-27.jpg')"></div>
+<div aria-label="Dos aves posadas sobre troncos en un jardín" class="tile" role="img" style="background-image:url('assets/imagen-28.jpg')"></div>
+<div aria-label="Gallina con sus pollitos en el nido de paja" class="tile" role="img" style="background-image:url('assets/imagen-29.jpg')"></div>
+<div aria-label="Campo de cultivos verdes con árboles y niebla" class="tile" role="img" style="background-image:url('assets/imagen-30.jpg')"></div>
+<div aria-label="Gallina parda picoteando en la tierra entre hojas secas" class="tile" role="img" style="background-image:url('assets/imagen-31.jpg')"></div>
+<div aria-label="Patio con árboles frutales y un muro de bloques recién construido" class="tile" role="img" style="background-image:url('assets/imagen-32.jpg')"></div>
+<div aria-label="Bolsa de fresas recién cosechadas sobre una cama" class="tile" role="img" style="background-image:url('assets/imagen-33.jpg')"></div>
+<div aria-label="Pato blanco pastando en la tierra con paja" class="tile" role="img" style="background-image:url('assets/imagen-34.jpg')"></div>
+<div aria-label="Lechones sobre paja en la tolva de una camioneta" class="tile" role="img" style="background-image:url('assets/imagen-35.jpg')"></div>
+<div aria-label="Piara de lechones en una camioneta con paja" class="tile" role="img" style="background-image:url('assets/imagen-36.jpg')"></div>
+<div aria-label="Lechones descansando sobre la paja en una camioneta" class="tile" role="img" style="background-image:url('assets/imagen-37.jpg')"></div>
+<div aria-label="Gallos, gallinas y patos comiendo lechuga en el patio" class="tile" role="img" style="background-image:url('assets/imagen-38.jpg')"></div>
+<div aria-label="Patos y gallinas comiendo hojas de lechuga" class="tile" role="img" style="background-image:url('assets/imagen-39.jpg')"></div>
+<div aria-label="Gallina con sus pollitos junto a un bebedero" class="tile" role="img" style="background-image:url('assets/imagen-40.jpg')"></div>
+<div aria-label="Sapo sobre el camino de tierra junto al canal" class="tile" role="img" style="background-image:url('assets/imagen-41.jpg')"></div>
+<div aria-label="Culebra sobre un piso de cartón" class="tile" role="img" style="background-image:url('assets/imagen-42.jpg')"></div>
+<div aria-label="Gallina con su pollito dentro de una caja con paja" class="tile" role="img" style="background-image:url('assets/imagen-43.jpg')"></div>
+</div>
+</div>
+<div aria-labelledby="t-amigos" class="panel" id="p-amigos" role="tabpanel">
+<ul class="friends">
+<li class="friend"><span aria-label="Avatar de Yuna Sombra" class="init" role="img" style="background-image:url('assets/imagen-44.jpg')"></span>
+<div>
+<div class="name">Yuna Sombra</div>
+<div class="meta">Herbolaria del mercado</div>
+<div class="last">Última conexión: hace mucho</div>
+</div></li>
+<li class="friend"><span aria-label="Avatar de Gareth Mollor" class="init" role="img" style="background-image:url('assets/imagen-45.jpg')"></span>
+<div>
+<div class="name">Gareth Mollor</div>
+<div class="meta">Sepulturero nocturno</div>
+<div class="last">Última conexión: hace mucho</div>
+</div></li>
+<li class="friend"><span aria-label="Avatar de Isolde Noir" class="init" role="img" style="background-image:url('assets/imagen-46.jpg')"></span>
+<div>
+<div class="name">Isolde Noir</div>
+<div class="meta">Cantante de la catedral</div>
+<div class="last">Última conexión: hace mucho</div>
+</div></li>
+<li class="friend"><span aria-label="Avatar de Tomás Bruma" class="init" role="img" style="background-image:url('assets/imagen-47.jpg')"></span>
+<div>
+<div class="name">Tomás Bruma</div>
+<div class="meta">Farolero del puente</div>
+<div class="last">Última conexión: hace mucho</div>
+</div></li>
+<li class="friend"><span aria-label="Avatar de Lady Vesper" class="init" role="img" style="background-image:url('assets/imagen-48.jpg')"></span>
+<div>
+<div class="name">Lady Vesper</div>
+<div class="meta">Boticaria de la plaza</div>
+<div class="last">Última conexión: hace mucho</div>
+</div></li>
+<li class="friend"><span aria-label="Avatar de Rina Cuervo" class="init" role="img" style="background-image:url('assets/imagen-49.jpg')"></span>
+<div>
+<div class="name">Rina Cuervo</div>
+<div class="meta">Cazadora del bosque</div>
+<div class="last">Última conexión: hace mucho</div>
+</div></li>
+<li class="friend"><span aria-label="Avatar de Abel Marea" class="init" role="img" style="background-image:url('assets/imagen-50.jpg')"></span>
+<div>
+<div class="name">Abel Marea</div>
+<div class="meta">Pescador del puerto</div>
+<div class="last">Última conexión: hace mucho</div>
+</div></li>
+</ul>
+</div>
+</section>
+</main>
+<script>
+  /* Tabs */
+  (function () {
+    const tabs = Array.from(document.querySelectorAll('.tab'));
+    const panels = Array.from(document.querySelectorAll('.panel'));
+    function show(name) {
+      tabs.forEach(t => {
+        const on = t.dataset.tab === name;
+        t.setAttribute('aria-selected', on);
+        t.tabIndex = on ? 0 : -1;
+      });
+      panels.forEach(p => p.classList.toggle('active', p.id === 'p-' + name));
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(t.dataset.tab));
+      t.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          const dir = e.key === 'ArrowRight' ? 1 : -1;
+          const next = tabs[(i + dir + tabs.length) % tabs.length];
+          next.focus(); show(next.dataset.tab);
+        }
+      });
+    });
+  })();
+
+  /* Embers */
+  (function () {
+    const scene = document.querySelector('.scene');
+    for (let i = 0; i < 26; i++) {
+      const e = document.createElement('span');
+      e.className = 'ember';
+      const size = 2 + Math.random() * 3;
+      e.style.width = e.style.height = size + 'px';
+      e.style.left = (10 + Math.random() * 40) + '%';
+      e.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+      e.style.animationDuration = (7 + Math.random() * 8) + 's';
+      e.style.animationDelay = (-Math.random() * 15) + 's';
+      scene.appendChild(e);
+    }
+  })();
+
+  /* Music: a generated ambient bed, or the person's own track */
+  (function () {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const playBtn = document.getElementById('playBtn');
+    const iconPlay = document.getElementById('iconPlay');
+    const iconPause = document.getElementById('iconPause');
+    const audio = document.getElementById('audio');
+    const vol = document.getElementById('vol');
+    const modeAmb = document.getElementById('modeAmb');
+    const modeCustom = document.getElementById('modeCustom');
+    const loadBox = document.getElementById('loadBox');
+    const trackUrl = document.getElementById('trackUrl');
+    const loadBtn = document.getElementById('loadBtn');
+    const trackTitle = document.getElementById('trackTitle');
+    const trackSub = document.getElementById('trackSub');
+
+    let ctx = null, master = null, mode = 'ambient', playing = false;
+
+    function buildAmbient() {
+      if (ctx || !AC) return;
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = 0;
+      master.connect(ctx.destination);
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass'; filter.frequency.value = 500; filter.Q.value = 0.7;
+      filter.connect(master);
+
+      [55, 55.6, 82.4].forEach((f, i) => {
+        const o = ctx.createOscillator();
+        o.type = i === 2 ? 'sine' : 'triangle';
+        o.frequency.value = f;
+        const g = ctx.createGain(); g.gain.value = i === 2 ? 0.12 : 0.16;
+        o.connect(g); g.connect(filter); o.start();
+      });
+
+      const lfo = ctx.createOscillator(); lfo.frequency.value = 0.06;
+      const lfoGain = ctx.createGain(); lfoGain.gain.value = 220;
+      lfo.connect(lfoGain); lfoGain.connect(filter.frequency); lfo.start();
+
+      const len = ctx.sampleRate * 2;
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * 0.3;
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf; noise.loop = true;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.value = 800; bp.Q.value = 0.5;
+      const ng = ctx.createGain(); ng.gain.value = 0.06;
+      const wind = ctx.createOscillator(); wind.frequency.value = 0.09;
+      const windGain = ctx.createGain(); windGain.gain.value = 0.04;
+      wind.connect(windGain); windGain.connect(ng.gain); wind.start();
+      noise.connect(bp); bp.connect(ng); ng.connect(master); noise.start();
+    }
+
+    function targetVolume() { return (vol.value / 100) * 0.5; }
+
+    function applyState() {
+      const now = ctx ? ctx.currentTime : 0;
+      if (ctx && master) {
+        master.gain.setTargetAtTime(playing && mode === 'ambient' ? targetVolume() : 0, now, 0.4);
+      }
+      audio.volume = vol.value / 100;
+      if (playing && mode === 'custom' && audio.src) {
+        audio.play().catch(() => {});
+      } else {
+        audio.pause();
+      }
+      iconPlay.style.display = playing ? 'none' : '';
+      iconPause.style.display = playing ? '' : 'none';
+      playBtn.setAttribute('aria-pressed', playing);
+      playBtn.setAttribute('aria-label', playing ? 'Pausar música' : 'Reproducir música');
+    }
+
+    function setMode(m) {
+      mode = m;
+      modeAmb.setAttribute('aria-pressed', m === 'ambient');
+      modeCustom.setAttribute('aria-pressed', m === 'custom');
+      loadBox.classList.toggle('show', m === 'custom');
+      trackTitle.textContent = m === 'ambient' ? 'Ambiente de la plaga' : 'Mi canción';
+      trackSub.textContent = m === 'ambient'
+        ? 'Viento, campanas lejanas y un bajo grave'
+        : (audio.src ? 'Reproduciendo tu enlace' : 'Pega un enlace para empezar');
+      applyState();
+    }
+
+    playBtn.addEventListener('click', () => {
+      if (mode === 'ambient') buildAmbient();
+      if (ctx && ctx.state === 'suspended') ctx.resume();
+      playing = !playing;
+      applyState();
+    });
+    vol.addEventListener('input', applyState);
+    modeAmb.addEventListener('click', () => setMode('ambient'));
+    modeCustom.addEventListener('click', () => setMode('custom'));
+    loadBtn.addEventListener('click', () => {
+      const url = trackUrl.value.trim();
+      if (!/^https?:\/\//i.test(url)) { trackSub.textContent = 'Escribe un enlace que empiece por https://'; return; }
+      audio.src = url;
+      trackSub.textContent = 'Enlace cargado. Pulsa play para escucharlo';
+      if (playing) applyState();
+    });
+    audio.addEventListener('error', () => {
+      trackSub.textContent = 'No pude abrir ese enlace. Revisa que sea un MP3 público';
+      playing = false; applyState();
+    });
+  })();
+</script>
+<script>
+  /* Rain */
+  (function () {
+    const scene = document.querySelector('.scene');
+    const storm = document.createElement('div'); storm.className = 'storm'; scene.appendChild(storm);
+    const flash = document.createElement('div'); flash.className = 'flash'; scene.appendChild(flash);
+    for (let i = 0; i < 600; i++) {
+      const d = document.createElement('span');
+      d.className = 'rain';
+      d.style.left = (Math.random() * 110 - 5) + '%';
+      d.style.height = (12 + Math.random() * 22) + 'px';
+      d.style.animationDuration = (0.9 + Math.random() * 0.7) + 's';
+      d.style.animationDelay = (-Math.random() * 2) + 's';
+      scene.appendChild(d);
+    }
+  })();
+</script>
+</body>
+</html>
